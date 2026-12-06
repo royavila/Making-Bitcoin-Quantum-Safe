@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin, Quantum and Code: Resilient Enough to Upgrade, Steady Enough to Keep Its Promise</title>
+<meta name="description" content="A practical roadmap for making Bitcoin quantum-safe: exposed keys, on-spend attacks, Taproot, shrinking estimates, unknown risks, and governance">
+<meta name="author" content="Roy Avila">
+<meta property="og:title" content="Bitcoin, Quantum and Code: Resilient Enough to Upgrade, Steady Enough to Keep Its Promise">
+<meta property="og:description" content="A practical roadmap for making Bitcoin quantum-safe: exposed keys, on-spend attacks, Taproot, shrinking estimates, unknown risks, and governance">
+<meta property="og:type" content="article">
+<meta name="color-scheme" content="dark light">
+<style>
+:root{--btc:#F7931A;--btc-deep:#B45309;--q1:#22D3EE;--q2:#8B5CF6;
+--bg:#0A0F24;--bg2:#121A3A;--card:#141C40;--text:#E8ECF7;--muted:#A9B3D1;--head:#FFFFFF;--accent:#F7931A;--accent2:#22D3EE;--line:#2A3566;--hl:rgba(34,211,238,.16);--fs:1.2rem}
+:root[data-theme=light]{--bg:#FBF8F3;--bg2:#F1ECE2;--card:#FFFFFF;--text:#1A1F36;--muted:#495069;--head:#0B1F4D;--accent:#B45309;--accent2:#0E7490;--line:#D9D2C3;--hl:rgba(14,116,144,.14)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:9rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:var(--fs);line-height:1.75}
+header.hero{background:linear-gradient(135deg,var(--bg2),var(--bg));border-bottom:4px solid;border-image:linear-gradient(90deg,var(--btc),var(--q2),var(--q1)) 1;padding:2.5rem 1.25rem 2rem}
+.wrap{max-width:44rem;margin:0 auto;padding:0 1.25rem}
+header .wrap{padding:0}
+.kicker{font:700 .8rem/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);margin:0 0 .9rem}
+h1.title{font:800 clamp(1.7rem,5vw,2.5rem)/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--head);margin:0 0 .8rem}
+h1.title .a{color:var(--accent)}h1.title .q{color:var(--accent2)}
+.sub{font-size:1.1rem;color:var(--muted);margin:0 0 .6rem;font-style:italic}
+.date{font:600 .9rem system-ui,sans-serif;color:var(--muted);margin:0}
+.reader{position:sticky;max-height:60vh;overflow:auto;top:0;z-index:20;background:var(--bg2);border-bottom:1px solid var(--line);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.95rem;line-height:1.3}
+.reader .wrap{max-width:56rem;display:flex;flex-wrap:wrap;gap:.5rem .6rem;align-items:center;padding:.6rem 1.25rem}
+button,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.5rem .8rem;min-height:2.5rem;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent2)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+button.primary{background:var(--btc);border-color:var(--btc);color:#1a1200;font-weight:700}
+button.stop{border-color:var(--q2)}
+details.opts{flex-basis:100%}details.opts summary{cursor:pointer;color:var(--muted);font-size:.85rem}.optrow{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center;padding:.5rem 0}#voice{max-width:100%;min-width:0;width:100%;flex:1 1 14rem}.grp{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+label{font-size:.85rem;color:var(--muted)}
+.speed button{min-width:2.5rem;padding:.5rem .6rem}button.rv{min-width:4rem;font-variant-numeric:tabular-nums;font-weight:700}
+.status{flex-basis:100%;font-size:.85rem;color:var(--muted);display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap}
+.bar{height:4px;background:var(--line);flex-basis:100%;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--btc),var(--q2),var(--q1))}
+main{padding-bottom:4rem}
+h1,h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--head);line-height:1.25}
+main h1{font-size:1.85rem;margin:3rem 0 1rem;padding-left:.8rem;border-left:5px solid var(--btc)}
+main h2{font-size:1.3rem;margin:2rem 0 .6rem;color:var(--accent2)}
+p{margin:0 0 1.1rem}
+li{margin:.4rem 0}
+ul,ol{padding-left:1.4rem;margin:0 0 1.2rem}
+strong{color:var(--head)}
+a{color:var(--accent2)}
+blockquote{margin:1.5rem 0;padding:1rem 1.25rem;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--q2);border-radius:.6rem}
+blockquote p{margin:.4rem 0}
+details.toc{margin:1.5rem 0;background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.6rem 1.1rem;font-family:system-ui,sans-serif;font-size:1rem}
+details.toc summary{cursor:pointer;font-weight:700;color:var(--head)}
+details.toc ol{margin:.6rem 0 .3rem}
+.tablewrap{overflow-x:auto;margin:1.2rem 0;border:1px solid var(--line);border-radius:.6rem}
+table{border-collapse:collapse;width:100%;min-width:34rem;font:.95rem/1.5 system-ui,sans-serif}
+th{background:var(--bg2);color:var(--head);text-align:left}
+th,td{padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.speaking{background:var(--hl);outline:2px solid var(--accent2);outline-offset:4px;border-radius:.3rem}
+tr.speaking{outline-offset:-2px}
+[data-r]{cursor:pointer}
+footer{border-top:1px solid var(--line);padding:1.5rem 0 3rem;font:.85rem system-ui,sans-serif;color:var(--muted)}
+.note{font:.85rem/1.5 system-ui,sans-serif;color:var(--muted)}
+@media (max-width:600px){:root{--fs:1.1rem}.reader .wrap{padding:.5rem .8rem}}
+@media print{.reader,details.toc{display:none}body{background:#fff;color:#000;font-size:11.5pt}header.hero{background:none;border-image:none;border-bottom:2px solid #F7931A}h1.title,main h1,main h2,strong{color:#000}.tablewrap{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<p class="kicker">Bitcoin &middot; Quantum &middot; Code</p>
+<h1 class="title" id="top"><span class="a">Bitcoin</span>, <span class="q">Quantum</span> and Code: Resilient Enough to Upgrade, Steady Enough to Keep Its Promise</h1>
+<p class="sub">A practical roadmap for making Bitcoin quantum-safe: exposed keys, on-spend attacks, Taproot, shrinking estimates, unknown risks, and governance</p>
+<p class="date">By Roy Avila &middot; December 5, 2026</p>
+</div></header>
+
+<section class="reader" aria-label="Read-aloud controls">
+<div class="wrap">
+<div class="grp" role="group" aria-label="Playback">
+<button id="play" class="primary" type="button">&#9654; Read aloud</button>
+<button id="pause" type="button" disabled>&#10074;&#10074; Pause</button>
+<button id="cont" type="button" disabled>&#9654; Continue</button>
+<button id="stop" class="stop" type="button" disabled>&#9632; Stop</button>
+<button id="prev" type="button" aria-label="Previous paragraph" title="Previous paragraph">&#9664;&#9664;</button>
+<button id="next" type="button" aria-label="Next paragraph" title="Next paragraph">&#9654;&#9654;</button>
+</div>
+<div class="grp speed" role="group" aria-label="Reading speed">
+<button id="slower" type="button" aria-label="Slower" title="Slower">&minus;</button>
+<button id="rv" type="button" class="rv" aria-label="Current speed. Press to reset to 1.0x" title="Reset to 1.0x">1.0x</button>
+<button id="faster" type="button" aria-label="Faster" title="Faster">+</button>
+</div>
+<details class="opts"><summary>Voice &amp; display</summary>
+<div class="optrow">
+<label for="voice">Voice</label><select id="voice" aria-label="Voice"></select>
+<span class="grp"><button id="fm" type="button" aria-label="Smaller text" title="Smaller text">A&minus;</button>
+<button id="fp" type="button" aria-label="Larger text" title="Larger text">A+</button>
+<button id="theme" type="button" aria-label="Switch light or dark theme" title="Light or dark theme">&#9681; Theme</button></span>
+</div></details>
+<div class="bar" aria-hidden="true"><i id="prog"></i></div>
+<div class="status" aria-live="polite"><span id="st">Ready. Tap any paragraph to start reading from there.</span><span id="vn"></span></div>
+</div>
+</section>
+
+<main class="wrap" id="article">
+<details class="toc"><summary>Contents</summary><ol><li><a href="#the-real-question">The Real Question</a></li><li><a href="#two-ideas-you-need-first-hashes-and-signatures">Two Ideas You Need First: Hashes and Signatures</a></li><li><a href="#why-this-is-back-in-the-news">Why this is back in the news</a></li><li><a href="#bitcoin-is-software-not-just-a-paper">Bitcoin Is Software, Not Just a Paper</a></li><li><a href="#who-decides-how-a-bitcoin-change-gets-approved">Who Decides? How a Bitcoin Change Gets Approved</a></li><li><a href="#the-core-problem-in-one-paragraph">The core problem in one paragraph</a></li><li><a href="#coins-with-exposed-keys">1. Coins with exposed keys</a></li><li><a href="#on-spend-attacks">2. On-spend attacks</a></li><li><a href="#taproots-design">3. Taproot's design</a></li><li><a href="#falling-cost-estimates">4. Falling cost estimates</a></li><li><a href="#unknown-unknowns">5. Unknown unknowns</a></li><li><a href="#governance">6. Governance</a></li><li><a href="#the-communication-problem-warnings-without-scope">The Communication Problem: Warnings Without Scope</a></li><li><a href="#what-about-mining-and-sha-256">What about mining and SHA-256?</a></li><li><a href="#the-roadmap-at-a-glance">The roadmap at a glance</a></li><li><a href="#what-individuals-can-do-today">What individuals can do today?</a></li><li><a href="#what-stress-tests-prove">What Stress Tests Prove</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#appendix-a-short-history-of-bitcoins-code-changes">Appendix: A Short History of Bitcoin's Code Changes</a></li><li><a href="#sources">Sources</a></li></ol></details>
+
+<blockquote>
+<p><strong>Who should read this:</strong> Bitcoin holders, newcomers, and anyone in finance, healthcare, or technology wondering whether this week's warning applies to them.</p>
+<p><strong>Why:</strong> The story mixes a real engineering problem with a lot of noise.</p>
+<p><strong>Short on time?</strong> Read “The Real Question” and “What Stress Tests Prove.”</p>
+<p><strong>Want the detail?</strong> Read the six concerns and the roadmap.</p>
+</blockquote>
+<h1 id="the-real-question">The Real Question</h1>
+<p>When Bitcoin's price falls on a headline, most people read it as a verdict on Bitcoin. This week's quantum shock is the latest example: a vague government warning, a drop of up to roughly 15%, and a wave of panic. But price is the least interesting thing about Bitcoin. It is a byproduct; the market's running estimate of how much people trust the system at a given moment. The more useful question is what that trust is based on.</p>
+<p>It is not based on Bitcoin having no flaws, because Bitcoin has never been flawless. In 2010, a bug let someone create about 184 billion coins in a single transaction, and a fix was released within about five hours. In 2013, a routine software update accidentally split the chain, and the community resolved it within hours. In 2018, a serious inflation bug was patched, and no inflation is known to have occurred. Since 2012, the network has also adopted seven major soft-fork upgrades without any central authority ordering anyone to do so. The pattern is similar each time: a problem appears, it is discussed in public, a fix is built, and the network adopts it.</p>
+<p>That record is the strongest case for Bitcoin, and this article tests it against the quantum question. The threat is taken seriously enough that nine core developers have made post-quantum signatures their top priority. It is also harder than earlier problems, because unlike a bug fix, it raises questions about what happens to coins that never move. So the question is not whether Bitcoin has a concern. It always will. The question is how it responds to this one, what a good response looks like, and whether past performance is a fair guide. The record is encouraging, but it is not a guarantee, and this is the next test.</p>
+<h1 id="two-ideas-you-need-first-hashes-and-signatures">Two Ideas You Need First: Hashes and Signatures</h1>
+<p>Two technical terms run through this whole story, and they are easy to mix up. Neither is hard to understand.</p>
+<h2 id="a-hash-function-is-a-fingerprint-machine">A hash function is a fingerprint machine</h2>
+<p>A hash function takes any data and turns it into a short, fixed-size fingerprint. Put in the same data, and you always get the same fingerprint. Change even one character and the fingerprint changes completely. And you cannot work backward from a fingerprint to the original data. Bitcoin uses a hash function called SHA-256 for several jobs: miners race to find fingerprints that meet a difficult target, every block carries the fingerprint of the block before it so the blocks form a chain, and addresses are made from a fingerprint of your public key.</p>
+<h2 id="a-signature-scheme-is-proof-that-you-approved-something">A signature scheme is proof that you approved something</h2>
+<p>A signature scheme lets you prove you own your coins without revealing your secret. You have a private key, which only you know, and a matching public key, which anyone can see. When you send bitcoin, you use your private key to create a signature for that exact transaction. Anyone can use your public key to check that the signature is genuine, but nobody can create it without your private key, and a signature for one transaction cannot be reused on another. It works like a signature or wax seal that anyone can verify, but only you can produce. Bitcoin's current signature schemes, ECDSA and Schnorr, are built on a branch of math called elliptic curves.</p>
+<h2 id="why-the-difference-matters-here">Why the difference matters here</h2>
+<p>A quantum computer would barely dent the fingerprint machine. It would make a successful guess somewhat easier, but not by enough to matter. A large enough quantum computer could, however, break today's signatures. No such machine exists today, and current quantum computers are far from the scale required. But in principle, if it could see your public key, it could work out your private key and sign as you. Coins whose public keys are not yet visible are not exposed in this way. Satoshi's 2010 forum answer, quoted most often, was about what to do if the hash function weakened, and reports say the same discussion also touched on broken signatures. This week's worry is about the signatures. That is why the fix being discussed is a new way of proving ownership, not a new fingerprint machine.</p>
+<h1 id="why-this-is-back-in-the-news">Why this is back in the news</h1>
+<p>On December 2, US cyber agencies urged a faster move to post-quantum cryptography, citing AI-driven discoveries that affect some cryptography in use today. The next day, nine Bitcoin developers (Tim Ruffing, Jonas Nick, Antoine Poinsot, Greg Sanders, Cory Fields, Michael Ford, and Mark Erhardt (Murch), including Pieter Wuille and Matt Corallo) said that making post-quantum signatures available in Bitcoin is their top priority. They signed as individuals rather than on behalf of any project, and they aim to publish proposals by the end of January 2027. They also said they know of no concrete attacks and hold no non-public information. The price fell as much as 13% to 15% on December 3, depending on the source, amid the fears.</p>
+<p>The headline sounds like an emergency, but the problem is well understood. Bitcoin does not need a new idea so much as a carefully sequenced set of changes. This article walks through the six concerns driving the current worry and explains what can be done about each one, where the trade-offs lie, and why the hardest part is human rather than mathematical.</p>
+<h1 id="bitcoin-is-software-not-just-a-paper">Bitcoin Is Software, Not Just a Paper</h1>
+<p>Many people picture Bitcoin as the nine-page white paper published in October 2008, a fixed blueprint that cannot change. That picture is not quite right, and it explains much of the confusion whenever a new upgrade or warning appears. The white paper describes an idea: a peer-to-peer electronic cash system secured by proof of work and digital signatures. The network people actually use is something else. It is software run by thousands of independent nodes, and those nodes enforce a detailed set of consensus rules that the paper never fully specified. Rules such as the 1 MB block size limit, the exact format of scripts and signatures, and the checks that reject malformed transactions live in code, not in the paper. For example, the block limit was added to the software in September 2010, nearly two years after the paper appeared.</p>
+<p>Code changes because the software has to keep doing what the paper promised in a world the paper could not fully predict. Looking back over Bitcoin's history, the changes fall into a handful of recurring reasons:</p>
+<ul>
+<li><p><strong>Bugs and security flaws.</strong> Real software has mistakes. In August 2010, an overflow bug allowed a transaction to create about 184 billion coins, and a fix was released within hours. In 2018, another bug could have allowed inflation. Fixing these is not a change to Bitcoin's design but a repair of the software that implements it.</p></li>
+<li><p><strong>Protection against abuse and attacks.</strong> Early on, the network needed limits to stop spam and denial-of-service attacks, such as the block size cap and the removal of risky script opcodes.</p></li>
+<li><p><strong>New capabilities.</strong> Features such as multisignature scripts (P2SH), timelocks, SegWit, and Taproot were added to make Bitcoin more useful, more private, or more efficient, without altering its core monetary rules.</p></li>
+<li><p><strong>Side effects of routine engineering.</strong> In March 2013, a database change in a new software version accidentally split the chain. Even maintenance can have consensus consequences, which is why changes are reviewed so carefully.</p></li>
+<li><p><strong>Changing cryptographic assumptions.</strong> The cryptography the paper relied on is only secure as long as the math and the hardware cooperate. As research and technology evolve, the software must adapt. The quantum issue in this article is the latest example.</p></li>
+</ul>
+<p>Satoshi Nakamoto recognized this early. In 2010, a year after launch, he described how the network could switch to a new hash function if SHA-256 weakened: the software would be programmed to start using the new algorithm after a certain block number, and everyone would have to upgrade by then. In other words, even Bitcoin's creator expected the code to evolve when the underlying security changed. This is the earliest public comment I found on the subject, and it doesn't show what he knew when he chose Bitcoin's cryptography in 2008 and 2009.</p>
+<h2 id="how-a-change-actually-happens">How a change actually happens</h2>
+<p>No central authority can push an update. Anyone can propose a change, usually through a Bitcoin Improvement Proposal (BIP) that is debated publicly. If developers, node operators, miners, exchanges, and users broadly agree, the change is released in software and activated, often after miners signal readiness. Almost every deliberate upgrade has been a soft fork, a backward-compatible tightening of the rules, so older software keeps working. A hard fork, which loosens the rules or otherwise breaks compatibility, risks splitting the network, so it has been avoided. Apart from a few changes in Bitcoin's first months, deliberate hard forks have been avoided; the notable accidental split came in 2013. This is why the quantum discussion is not a sign that Bitcoin is broken. It is the normal, slow, public process through which the software has always been maintained. The appendix to this article lists the major past changes and shows how often, and for what reasons, this has happened.</p>
+<h1 id="who-decides-how-a-bitcoin-change-gets-approved">Who Decides? How a Bitcoin Change Gets Approved</h1>
+<p>Because Bitcoin has no company, board, or government behind it, no single body approves a change. Instead, a sequence of steps exists in which different groups each hold a different kind of power. Understanding who holds which power explains why upgrades are slow, why they are rarely forced, and why the recent shift of miners toward AI work matters less for governance than many people assume.</p>
+<h2 id="the-groups-and-what-each-controls">The groups and what each controls</h2>
+<ul>
+<li><p><strong>Developers propose and write.</strong> Anyone can propose a change, and a small group of maintainers merges code into Bitcoin Core, the dominant software. Merging code does not activate anything, and maintainers cannot compel anyone to run it. Developers influence the outcome mainly through the quality and persuasiveness of their work.</p></li>
+<li><p><strong>Node operators enforce.</strong> Full nodes check every block against the rules they run. If a node's rules differ from the rest of the network, it rejects blocks others accept. This is where the real authority lies, because the rules are whatever the economic majority chooses to enforce.</p></li>
+<li><p><strong>Economic participants set the stakes.</strong> Exchanges, custodians, merchants, and large holders decide which chain they treat as Bitcoin. Miners are paid in coins these parties must accept, so they have strong reasons to follow whichever rules the economic majority enforces.</p></li>
+<li><p><strong>Miners order transactions and can signal.</strong> Miners decide which valid transactions go into blocks and, in some activation methods, signal whether they are ready for an upgrade. They can delay a change, but they cannot make invalid rules valid.</p></li>
+</ul>
+<h2 id="the-steps-in-order">The steps, in order</h2>
+<ul>
+<li><p><strong>1. Idea and discussion.</strong> Proposals are first debated publicly on developer mailing lists and forums such as Delving Bitcoin.</p></li>
+<li><p><strong>2. A written proposal.</strong> The idea is written up as a Bitcoin Improvement Proposal, or BIP, and numbered in a public repository. A number is not an endorsement. BIP-361, for example, is still a draft.</p></li>
+<li><p><strong>3. Implementation and review.</strong> Code is written and reviewed in public, tested, and, if reviewers are satisfied, merged and released in a software version.</p></li>
+<li><p><strong>4. An activation method.</strong> Most upgrades since 2012 used miner signaling, where a threshold of blocks (often 95%) must signal readiness. Others used a fixed date, and in 2017 users scheduled a user-activated soft fork to ensure SegWit would activate even if miner signaling stalled.</p></li>
+<li><p><strong>5. Adoption by nodes and the economy.</strong> Even after activation, the change is only meaningful if enough nodes, wallets, exchanges, and miners run software that enforces it.</p></li>
+</ul>
+<p>There is no vote and no formal approval. The outcome is decided by rough consensus among people with different incentives, backed by the practical test of who actually runs the new software. That is slow by design, and it's why a controversial change, such as freezing old coins, would be very hard to impose.</p>
+<h2 id="who-pays-for-the-work">Who pays for the work?</h2>
+<p>Bitcoin has no company, treasury, or payroll, so the people who maintain it are paid from outside the network. Some developers are employed by companies, and others are paid by nonprofits and grant programs. OpenSats, Brink and Spiral now fund dozens of full-time developers working on Bitcoin Core, the Lightning Network, privacy protocols and second-layer scaling. One report identified 13 major sponsoring organizations, including Blockstream, Chaincode Labs, MIT, Spiral, OKX, the Human Rights Foundation, Brink and OpenSats. These sponsors are companies, exchanges, universities, and charities, and their interests differ. That works in Bitcoin’s favor: no single funder can control the outcome. Funders can pay for time, but only the nodes that choose to run the new rules can approve a change.</p>
+<h2 id="what-the-ai-pivot-of-miners-changes">What the AI pivot of miners changes</h2>
+<p>Miners are redirecting power and capital toward AI and high-performance computing. Hashrate fell about 8% year over year, from roughly 1,160 to 850 EH/s, according to one report, and listed miners have disclosed more than $70 billion in AI and high-performance-computing contracts. Some, such as Core Scientific, expect to leave bitcoin mining altogether. Figures vary by source, and part of the shift reflects low prices against high production costs, so it may partly reverse if prices recover.</p>
+<p>For approving changes, the effect is smaller than it looks, because miners never held the deciding vote. A smaller or more concentrated pool of miners could slow signaling-based activation, since a small amount of hash power can delay activation for everyone, though that is an inference and not something reported. Miners that sell their bitcoin to fund AI buildouts also have less at stake in the outcome. The pivot matters more for network security, since lower hashrate makes attacks cheaper, and for the quantum question specifically, because proposals for handling exposed coins assume an attacker may partner with miners, and fewer, more concentrated miners make that easier. On the other hand, larger post-quantum signatures would increase demand for block space and raise fees, an incentive that could win miners over. In short, the pivot affects how fast and how safely a change can be activated far more than who gets to approve it.</p>
+<h1 id="the-core-problem-in-one-paragraph">The core problem in one paragraph</h1>
+<p>Bitcoin has two cryptographic layers. Hashing (SHA-256) secures mining and links blocks together. Digital signatures (ECDSA and Schnorr, both built on elliptic curves) prove you are allowed to spend a coin. A sufficiently large quantum computer running Shor's algorithm could break the elliptic-curve signatures by deriving a private key from a public key. No machine close to that scale exists today. Hashing is only weakened modestly by Grover's algorithm, which halves the exponent: 2^256 becomes 2^128, which is still about 10^19 years of work at a trillion guesses per second. So the fix is not to replace Bitcoin's hash function. The fix is to replace the signature scheme and move coins out of outputs that reveal their public keys.</p>
+<blockquote>
+<p><strong>A common argument: “Bitcoin is safe because guessing a key takes 10^48 years.” Where it falls short</strong></p>
+<p>The arithmetic is correct: the number of possible keys is so large that even all the world’s miners could not guess one in the lifetime of the universe. But it answers a different question. A quantum computer would not guess. It would use a shortcut, Shor’s algorithm, that works directly from a public key. Google’s 2026 estimate is that this takes fewer than 1,200 logical qubits and around 90 million Toffoli gate operations, which on a fast machine could run in about nine minutes in the best case. Two other parts of the argument are also misleading. First, today’s best machines have about 100 physical qubits, but the 1,200 are error-corrected logical qubits, which Google estimates need fewer than 500,000 physical qubits. The gap is large, but it is not 100 versus 1,200. Second, upgrading is not trivial. It needs a network-wide software change, and every holder must move coins. The community is still debating what to do with coins that never move. So the claim that no coins have ever been stolen through the math is true today. It is not a promise about the future, which is why this article's roadmap matters.</p>
+</blockquote>
+<h1 id="coins-with-exposed-keys">1. Coins with exposed keys</h1>
+<p>Roughly 1.7 million BTC sits in P2PK outputs, mostly from 2009 and 2010, including Satoshi's estimated 1.1 million. Reused addresses, Taproot outputs, and any address that has already spent also expose a public key. Glassnode's November analysis put about 7.12 million BTC, roughly 35% of supply, in exposed addresses; its May estimate was about 6 million, so the figure depends on method. This is a stockpile problem: the coins are sitting targets, and the owners of many of them cannot be reached.</p>
+<h2 id="what-can-be-done">What can be done</h2>
+<p>There are three broad families of response, and a realistic plan will probably combine them.</p>
+<ul>
+<li><p><strong>Voluntary migration.</strong> Once a post-quantum output type exists, anyone who controls their keys can move coins into it. This is the cleanest option and requires no coercion. It is also the only option that fully respects the principle that nobody should lose coins involuntarily.</p></li>
+</ul>
+<blockquote>
+<p><em>In plain terms: Think of moving your savings to a new, stronger vault. Once the new vault exists, you carry your coins over yourself, when you choose. Nobody forces you, and nobody can lose coins they didn't choose to risk. The catch is that people who lost their keys or never pay attention can't move.</em></p>
+</blockquote>
+<ul>
+<li><p><strong>A pre-announced sunset.</strong> BIP-361, led by Jameson Lopp and five co-authors, proposes two phases after activation. About three years in (160,000 blocks), sends to legacy script types would be blocked, so funds could only move to post-quantum scripts. Two years later (the draft is inconsistent on the exact timing), legacy signatures would stop being valid, freezing coins that never migrated. The draft also discusses a possible recovery path through a zero-knowledge proof of knowledge of the original seed phrase, but that is not one of its two phases. BIP-361 is a draft with no activation timeline, and it depends on BIP-360, which is itself still under review. Lopp has said he does not like it himself, and that he wrote it because he likes the alternative, quantum theft, even less.</p></li>
+</ul>
+<blockquote>
+<p><em>In plain terms: This works like a public notice that the old locks will stop working on a set date. First, the network refuses to send coins into the old lock types. Later, the old locks stop opening altogether, so coins that never moved are frozen instead of left for a quantum thief. It protects everyone from theft, but it permanently locks coins whose owners never acted. That is why even its author calls it a last resort.</em></p>
+</blockquote>
+<ul>
+<li><p><strong>Throttling instead of freezing.</strong> The Hourglass proposal would limit how fast P2PK coins can be spent. Its second version caps spending from such outputs at 1 BTC per block. The aim is to prevent a sudden mass liquidation if an attacker arrives first. Critics note that the cap is arbitrary, and that moving all 1.7 million P2PK coins at that rate would take about 32 years. Supporters argue it leaves a chance for rightful owners to reclaim coins after activation, which a hard freeze does not.</p></li>
+</ul>
+<blockquote>
+<p><em>In plain terms: Picture a cash machine that lets you withdraw only a small amount per minute. A thief with a quantum computer could not empty the old accounts at once, and real owners would have years to move their coins. The downside is that the limit is arbitrary, and it would take about 32 years to move everything.</em></p>
+</blockquote>
+<p>The zero-knowledge recovery idea deserves attention because it softens the freeze option. A wallet built with BIP-32 hardened derivation could prove it knows the parent key, which a quantum attacker would be very unlikely to know, without revealing it. That could let legitimate owners recover frozen coins even after the old signatures are switched off. It depends on research that isn't complete yet, so treat it as a possible safety net rather than a promise. It also would not help the oldest coins, including those attributed to Satoshi, because they were created before seed phrases existed.</p>
+<h1 id="on-spend-attacks">2. On-spend attacks</h1>
+<p>This risk affects even carefully managed wallets. A hashed address hides your public key until you spend. The moment you broadcast, the key becomes visible, and a fast quantum computer could try to derive the private key and publish a competing transaction before yours confirms. Google Quantum AI research described a theoretical scenario in which a key falls in about nine minutes, shorter than Bitcoin's ten-minute average block time.</p>
+<h2 id="what-can-be-done-1">What can be done</h2>
+<p>The permanent fix is simple in principle: once outputs use a post-quantum signature scheme, there is no vulnerable key to expose, so the race disappears. Everything else is a bridge for the period before that happens, or for the case where a quantum computer appears before the migration is complete.</p>
+<p>The leading bridge is a commit-reveal scheme. First proposed in academic work in 2018 (a commit-delay-reveal protocol from researchers at Imperial College London) and refined by Tim Ruffing and later by Tadge Dryja, the idea is that a spender first publishes a commitment, such as a hash tying a specific coin to a specific transaction, and only reveals the signature after a delay. A rule that honors only the first commitment means an attacker who later learns your key from the revealed signature cannot redirect the coins. Dryja's design notes that Bitcoin could keep working after a quantum computer shows up, even if everyone still held ordinary P2WPKH outputs.</p>
+<p>The costs are real. Every spend becomes a two-step process with extra fees and delay, and the scheme works for outputs that hide their keys behind a hash, not for P2PK coins whose keys are already public. It is best seen as an emergency parachute: worth specifying and testing in advance, but not a substitute for new signatures.</p>
+<p>In the meantime, ordinary hygiene helps. Avoid address reuse, so a key is exposed only once and only briefly. Wallets can also be built to broadcast quickly and to minimize time in the mempool, though no wallet practice can make an on-spend attack impossible.</p>
+<h1 id="taproots-design">3. Taproot's design</h1>
+<p>Taproot, activated in 2021, places a tweaked public key directly in the output. That helped privacy and efficiency but means the key is visible on-chain from the start. Newer address types are therefore not automatically safer against quantum attacks.</p>
+<p>BIP-360 addresses this with a new output type called Pay-to-Merkle-Root (P2MR). It keeps Taproot's script-tree structure but strips out the key-path spend, so there is no exposed public key to attack. It was published as a draft in February. By itself, P2MR does not add a post-quantum signature scheme. It removes the vulnerable path and creates the container into which a post-quantum signature can later be placed. That is why BIP-361 also requires a future post-quantum signature proposal, and why the developers' January 2027 target covers three pieces together: a signature scheme, its integration into Bitcoin Script, and at least one new output type.</p>
+<p>For users, the practical lesson is to avoid relying on the Taproot key path for long-term storage once P2MR or a successor is available, and to expect wallet software to steer them toward the new type.</p>
+<h2 id="choosing-the-signature-scheme">Choosing the signature scheme</h2>
+<p>Murch has said the group is looking at a hash-based signature scheme. The case for hash-based signatures is conservative: their security rests on hash functions, which Bitcoin already depends on, rather than on newer mathematical assumptions. Blockstream Research has proposed SHRINCS, a hash-based scheme for which a draft BIP appeared in August 2026.</p>
+<p>The trade-off is size. Current ECDSA signatures are about 71 bytes and Taproot Schnorr signatures about 64 bytes. Reported SHRINCS stateful signatures range from roughly 548 to 4,619 bytes, and stateless ones are around 5,777 bytes. Larger signatures mean fewer transactions per block and upward pressure on fees. Designers can manage this by limiting how many times a key may sign, by encouraging single-use addresses, and by tuning parameters, but fees and block capacity will be part of the debate.</p>
+<h1 id="falling-cost-estimates">4. Falling cost estimates</h1>
+<p>The same Google research suggests that attacks on Bitcoin's cryptography may need fewer resources than previously estimated. The worry is less about when quantum computers arrive than about whether the finish line has moved closer. Analysts differ on the timeline. Bernstein has said developers have adequate time and has put the preparation window at three to five years, while Adam Back has said a meaningful threat is likely 20 to 40 years away, if ever.</p>
+<h2 id="what-can-be-done-2">What can be done</h2>
+<ul>
+<li><p><strong>Plan against the pessimistic estimate.</strong> A migration takes years to design, review, activate, and adopt. Starting early costs little if the threat is distant and is essential if it is not.</p></li>
+<li><p><strong>Build crypto-agility.</strong> New output types and opcodes should make it easy to add or replace signature schemes later, so the next estimate revision does not trigger another scramble.</p></li>
+<li><p><strong>Reassess on a schedule.</strong> Developers, researchers and wallet vendors should review published resource estimates and hardware milestones regularly, with pre-agreed signals that would accelerate the timeline.</p></li>
+<li><p><strong>Track the exposed-key supply.</strong> Public dashboards of how many coins sit in vulnerable outputs, and how that figure changes, give everyone a shared measure of progress.</p></li>
+</ul>
+<h1 id="unknown-unknowns">5. Unknown unknowns</h1>
+<p>The December 2 warning referred to discoveries that have not been publicly disclosed. The developers say they do not know the details. Murch suggested it might concern a newly discovered reduction in the security of some elliptic curves, but that is speculation. Separately, a cryptography incident review group reported a quantum algorithm against certain lattice problems that it described as impractical, and one Bitcoin Core contributor said it has no impact on Bitcoin because Bitcoin uses no lattice cryptography. Whether the two are related has not been confirmed.</p>
+<p>Whatever the specifics, the episode illustrates a general risk: new mathematical results, increasingly aided by AI, can change what counts as safe. Practical defenses include:</p>
+<ul>
+<li><p><strong>Conservative primitives.</strong> Hash-based signatures avoid dependence on any newer structured problem, which is one reason they are attractive.</p></li>
+<li><p><strong>Independent review.</strong> Several independent teams should examine any chosen scheme, with public bounties and long open comment periods.</p></li>
+<li><p><strong>Hybrid or fallback designs.</strong> Allowing an output to require both a classical and a post-quantum signature, or providing a second post-quantum option, limits the damage if one assumption fails.</p></li>
+<li><p><strong>Better disclosure.</strong> Governments and researchers can help by sharing enough detail for developers to assess exposure, even if full technical details must wait.</p></li>
+</ul>
+<h1 id="governance">6. Governance</h1>
+<p>Even with a finished design, someone must decide how hundreds of millions of coins move and what happens to coins nobody can move. Bitcoin has no central authority, and upgrades need broad agreement among users, miners, exchanges, and developers. Bernstein has described the challenge as more social than technical, and it is the likeliest source of delay.</p>
+<p>The central question is whether to freeze unmigrated coins or leave them exposed. Freezing protects the network from a sudden transfer of wealth to whoever builds the first capable machine, but it breaks the long-held norm that Bitcoin never invalidates valid coins. Leaving them exposed preserves that norm but may reward an attacker with the early coins, including Satoshi's. Opponents of confiscation worry about the precedent, and defenders of a sunset argue that theft is the worse precedent. Throttling and recovery proofs are attempts to find a middle path.</p>
+<p>Several practices can make the process smoother:</p>
+<ul>
+<li><p>Decide the principle early, while the threat is still hypothetical and fewer people have a financial reason to resist.</p></li>
+<li><p>Announce long, fixed timelines with a flag-day activation, so every holder has years of notice.</p></li>
+<li><p>Fund wallet and custodian readiness, since exchanges, hardware wallets, and institutions must support new address types before users can migrate.</p></li>
+<li><p>Run public testnets and rehearsals, including a simulated emergency using the commit-reveal bridge.</p></li>
+<li><p>Communicate clearly. The January 2027 date in the headlines is a deadline for drafts, not an activation date. Activation would still require public review and likely a soft fork.</p></li>
+</ul>
+<h1 id="the-communication-problem-warnings-without-scope">The Communication Problem: Warnings Without Scope</h1>
+<p>The technical roadmap above is only half the story. The other half is how the warning reached the public. On December 2, US agencies urged a faster move to post-quantum cryptography, citing AI-driven discoveries affecting some cryptography in use today, but they did not say which systems, which algorithms or whether any attack is known. Bitcoin's developers say they have no non-public information and know of no concrete attacks. Markets, however, do not wait for clarification. A price drop of up to roughly 15% followed, driven by fear rather than facts. The harm here is the vagueness itself. A warning that cites unnamed discoveries invites the public to assume the agency knows something it will not say, and that assumption is not limited to Bitcoin. Finance, healthcare, manufacturing, and any other sector that relies on public-key cryptography has to treat an unscoped warning as potentially applying to everything.</p>
+<p>This is the basis for the argument that the announcement was irresponsible: you do not raise a public alarm over smoke without saying where the smoke is. Sensitive weaknesses are normally handled through coordinated disclosure, in which affected parties are told privately, fixes are prepared, and the public hears once there is something to act on. Some details can legitimately be withheld, since publishing the specifics of an unpatched weakness can help attackers. But scope can be stated without any technical detail: which classes of systems are in question, whether elliptic-curve signatures such as Bitcoin's are in scope, and whether any attack is known. Leaving those out costs the agencies nothing in security and costs the public a great deal in uncertainty. A fair counterpoint is that migration guidance must be issued years ahead and that the warning appears aimed at national security operators, not the public. That explains the intent but not the execution, because the agencies could predict how the message would be read. Note also that this article relies on press coverage of the advisory, not its full primary text, and the exact wording should be checked before any such charge is made formally.</p>
+<h2 id="was-the-market-already-primed">Was the market already primed?</h2>
+<p>The December 3 drop looks like a reaction to the warning, but the market was already fragile. Bitcoin fell 23.1% in November, and US spot bitcoin ETFs recorded net outflows of $6.2 billion that month, exceeding the previous record. The Crypto Fear &amp; Greed Index dropped to 10 on November 28 and stayed below 25 for 16 straight days. Rate worries added to the pressure, and the drop pushed bitcoin below a support zone that had held every sell-off since 2024. In the days before the announcement, price wasn't falling sharply. On December 2, it was about 1.9% higher over the past week. A vague warning landing on a market this nervous can do more damage than the same warning on a calm one. It also raises a fair question about disclosure. When many people know a market-moving finding before the public does, the gap invites suspicion, even though no evidence of trading on early knowledge has been reported. Clearer, earlier scope would remove that suspicion.</p>
+<h2 id="an-example-closer-to-home-anthropic-and-claude">An example closer to home: Anthropic and Claude</h2>
+<p>The same lesson applies to AI developers, including the company behind the assistant used to help prepare this article. Reports say that Anthropic published four theoretical papers on lattice cryptography, one describing a quantum algorithm found by an unreleased Claude model, and that it shared drafts with outside cryptographers and the US government beforehand. The papers stated that the findings have no practical, real-world consequences for today's security systems, while lowering long-term confidence in structured lattices. The cryptography review group that assessed them called the attack impractical at real key sizes. On substance, that is a reasonably orderly process: private notice first, then a public statement that bounds the risk.</p>
+<p>The surrounding communication was less tidy. On November 29, an Anthropic security engineer posted a bare link to the newly formed Cryptography Incident Review Group with no context. The post passed 6.6 million views; many readers took it as a hint that a cipher had been broken, and rumors about RSA spread for roughly two days before the papers appeared. The engineer clarified hours later that the group is independent of Anthropic, and the press reported backlash. Whatever the intent, it is the same pattern as the government warning: a teaser without scope, a public left to guess, and fear arriving before facts. It is also unclear whether the NSA's December 2 statement refers to Anthropic's lattice research at all, since the joint statement says only that frontier AI developers disclosed discoveries affecting some cryptography in use, without naming companies, algorithms, or the findings.</p>
+<h2 id="what-good-communication-looks-like">What good communication looks like</h2>
+<ul>
+<li><p><strong>State the scope first.</strong> Say which systems and algorithms are affected, and which are not, even if technical details must wait.</p></li>
+<li><p><strong>Say whether any attack is known.</strong> A plain statement that no practical attack exists, if true, prevents most panic.</p></li>
+<li><p><strong>Separate urgency from emergency.</strong> Explain that migration takes years and that acting early is prudent, not a sign of imminent failure.</p></li>
+<li><p><strong>Publish together.</strong> Coordinate the technical finding, the independent assessment, and any government guidance so the public sees one consistent message, not fragments.</p></li>
+<li><p><strong>Avoid teasers.</strong> Cryptic posts and unexplained links by people with inside knowledge will be read as signals, whatever the author intended.</p></li>
+</ul>
+<p>For Bitcoin, the practical response to the public is the one set out earlier: state what is known, what is not known, and what is being done, with proposals due by the end of January 2027, and warn against panic-selling and scams that exploit the fear.</p>
+<h1 id="what-about-mining-and-sha-256">What about mining and SHA-256?</h1>
+<p>This is the least worrying piece. Grover's algorithm gives only a square-root speedup and does not parallelize well, so it offers little practical advantage against SHA-256. Proof of work is considered safe for any reasonable planning horizon, and nothing in the roadmap above requires changing it. Satoshi's 2010 forum answer on SHA-256 collisions proposed switching to a new hash at a set block number if the hash weakened gradually. It is a useful model for running a scheduled, announced transition. Reports say the same discussion also covered broken signatures, with a plan for users to move coins to new addresses under a stronger scheme as they upgraded, though I have not seen the full thread. The hash plan is the part most often quoted, and it is the part that does not map directly onto the signature problem now in focus.</p>
+<h1 id="the-roadmap-at-a-glance">The roadmap at a glance</h1>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Concern</strong></th>
+<th><strong>Primary remedy</strong></th>
+<th><strong>Status / main trade-off</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exposed-key coins (P2PK, reused addresses)</td>
+<td>Voluntary migration, then a pre-announced sunset or throttle; optional zero-knowledge recovery</td>
+<td>BIP-361 and Hourglass are drafts; both are contested because they touch existing coins</td>
+</tr>
+<tr class="even">
+<td>On-spend attacks</td>
+<td>Post-quantum output types; commit-reveal as an emergency bridge</td>
+<td>Commit-reveal only covers hashed-key outputs and adds delay and cost</td>
+</tr>
+<tr class="odd">
+<td>Taproot key-path</td>
+<td>BIP-360 (P2MR) removes the key-path spend</td>
+<td>Draft; wallets must adopt a new address type</td>
+</tr>
+<tr class="even">
+<td>Falling cost estimates</td>
+<td>Shorter timelines, crypto-agility, regular reassessment</td>
+<td>Needs ongoing monitoring of research</td>
+</tr>
+<tr class="odd">
+<td>Unknown unknowns</td>
+<td>Conservative hash-based schemes, independent review, redundancy</td>
+<td>Larger signatures and higher fees</td>
+</tr>
+<tr class="even">
+<td>Governance</td>
+<td>Early, explicit decision on frozen versus unprotected coins</td>
+<td>Social, not technical; the slowest piece</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="what-individuals-can-do-today">What individuals can do today?</h1>
+<ul>
+<li><p>Stop reusing addresses, and prefer wallets that generate a fresh address for every receive.</p></li>
+<li><p>If you hold coins in very old P2PK or reused-address outputs, consider moving them to a modern address. This is a modest step, not a quantum fix, and it should be done carefully to avoid mistakes.</p></li>
+<li><p>Keep seed phrases and backups in order, because future recovery mechanisms may depend on proving you control the original seed.</p></li>
+<li><p>Follow the January 2027 proposals and avoid rushing into any product that claims to be quantum-proof before a standard exists.</p></li>
+<li><p>Be cautious of scams exploiting the fear. No confirmed break of Bitcoin's cryptography has been disclosed.</p></li>
+</ul>
+<h1 id="what-stress-tests-prove">What Stress Tests Prove</h1>
+<p>Moments like this don't create an asset's value. They reveal it. The price can swing on a headline, but over the long run, what matters is whether the foundation holds under pressure and whether the system comes out of the test in better shape. For an asset meant to hold value over decades, confidence that problems get found, discussed, and fixed is part of the product. A visible, orderly response can build more confidence than a quiet year would, showing how a stress event can leave an asset stronger for its intended use.</p>
+<p>Bitcoin's history fits that pattern. The 2010 overflow bug, the 2013 chain split, and the 2018 inflation bug were each followed by a fix and by a network that had learned something. The quantum question is the same kind of test, with one difference: it touches existing coins and requires agreement on a question the network has never had to answer.</p>
+<h2 id="a-test-only-means-something-if-it-can-be-failed">A test only means something if it can be failed</h2>
+<p>The claim that stress strengthens an asset is only credible if it states what failure would look like. Otherwise, any outcome can be read as a success. Here, a failure would include a contentious chain split over what to do with coins that never migrate, real thefts of exposed coins before a fix is ready, a response so slow that holders lose confidence, or a decision process captured by a small group. Naming those outcomes in advance is what makes the pass-or-fail framing honest. It also explains why the record is encouraging but not a guarantee.</p>
+<h2 id="immutable-rules-maintained-software">Immutable rules, maintained software</h2>
+<p>Bitcoin is often described as immutable, yet this article is about how its code changes. The two ideas fit together once you separate what must stay fixed from what must be maintained. Holders rely on the monetary rules and the promise of open participation to remain unchanged. The software that enforces them must keep being repaired and upgraded as bugs, attacks, and new mathematics emerge. A strong foundation is not one that never changes. It is one that changes without breaking its promises.</p>
+<h1 id="conclusion">Conclusion</h1>
+<p>Judge Bitcoin by its response, not its price. The quantum threat is a signature problem with a known shape and a known set of tools: a post-quantum output type, a conservative signature scheme, a migration path for existing coins, a bridge for emergencies, and a decision about what to do with coins that never move. The engineering is demanding but tractable. The harder questions are about fees, precedent, and consensus, and they will show how the network behaves under pressure.</p>
+<p>Bitcoin's record is encouraging. It has repaired serious bugs quickly, recovered from an accidental split, and adopted major upgrades through open debate rather than central command. That is a reasonable basis for confidence, but it is not proof that the next test will go the same way. This one touches existing coins and requires agreement on a question the network has never had to answer. The developers' commitment to produce proposals by the end of January 2027 is a start, not a finish. The most useful thing the community can do now is to use the time it has, take the pessimistic estimates seriously, and settle the hardest social question before the technology forces it. Whatever the price does in the meantime, the real measure of Bitcoin will be how well it responds.</p>
+<h1 id="appendix-a-short-history-of-bitcoins-code-changes">Appendix: A Short History of Bitcoin's Code Changes</h1>
+<p>The table lists the major protocol changes, emergency fixes, and incidents since 2010. It is not exhaustive, since Bitcoin Core ships many smaller fixes. In summary, there have been seven scheduled soft-fork upgrades since 2012 (P2SH, BIP34, BIP66, CLTV, CSV, SegWit and Taproot), plus several emergency fixes and incidents, and the post-quantum work now under way would be the next entry.</p>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Topic</strong></th>
+<th><strong>Date</strong></th>
+<th><strong>What happened</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Risky script opcodes</td>
+<td>Jul 2010</td>
+<td>Early bugs, including a flaw that let OP_RETURN spend any output, were fixed by disabling opcodes and adding limits.</td>
+</tr>
+<tr class="even">
+<td>Value overflow bug</td>
+<td>Aug 15, 2010</td>
+<td>An integer overflow created about 184 billion BTC in one transaction. A soft-fork fix shipped within about five hours and the bad chain was abandoned.</td>
+</tr>
+<tr class="odd">
+<td>1 MB block size limit</td>
+<td>Sep 2010</td>
+<td>Added as an anti-spam rule in version 0.3.12.</td>
+</tr>
+<tr class="even">
+<td>BIP30 duplicate txids</td>
+<td>Mar 15, 2012</td>
+<td>Blocked duplicate transaction IDs.</td>
+</tr>
+<tr class="odd">
+<td>P2SH (BIP16)</td>
+<td>Apr 1, 2012</td>
+<td>Pay-to-Script-Hash, enabling practical multisig.</td>
+</tr>
+<tr class="even">
+<td>Block height in coinbase (BIP34)</td>
+<td>Mar 2013</td>
+<td>Required the block height in each coinbase transaction.</td>
+</tr>
+<tr class="odd">
+<td>BDB/LevelDB chain split</td>
+<td>Mar 11, 2013</td>
+<td>A database change in v0.8 caused an accidental chain split. Miners moved back to v0.7.2 rules after a split lasting at least 24 blocks.</td>
+</tr>
+<tr class="even">
+<td>Strict DER (BIP66)</td>
+<td>Jul 4, 2015</td>
+<td>Tightened signature encoding. An SPV-mining incident produced 6 invalid blocks.</td>
+</tr>
+<tr class="odd">
+<td>CLTV (BIP65)</td>
+<td>Dec 14, 2015</td>
+<td>Added absolute timelocks.</td>
+</tr>
+<tr class="even">
+<td>CSV (BIP68/112/113)</td>
+<td>Jul 4, 2016</td>
+<td>Added relative timelocks, which later made Lightning practical.</td>
+</tr>
+<tr class="odd">
+<td>Bitcoin Cash split</td>
+<td>Aug 2017</td>
+<td>A contentious hard fork created a separate coin. Bitcoin itself did not change.</td>
+</tr>
+<tr class="even">
+<td>SegWit</td>
+<td>Aug 24, 2017</td>
+<td>Segregated Witness fixed transaction malleability and effectively raised capacity.</td>
+</tr>
+<tr class="odd">
+<td>Inflation bug (CVE-2018-17144)</td>
+<td>Sep 2018</td>
+<td>A bug could have allowed duplicate inputs and inflation. A patch shipped in v0.16.3.</td>
+</tr>
+<tr class="even">
+<td>Taproot</td>
+<td>Nov 2021</td>
+<td>Added Schnorr signatures and better scripting and privacy.</td>
+</tr>
+<tr class="odd">
+<td>Post-quantum signatures</td>
+<td>Dec 2026, in progress</td>
+<td>Draft BIP-360 and BIP-361 and the developers' proposals due by end of January 2027.</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="sources">Sources</h1>
+<p>Reporting and primary documents consulted, December 2026:</p>
+<ul>
+<li><p>Bitcoin Magazine, Decrypt, Unchained and Cointribune coverage of the nine developers' December 3 statement.</p></li>
+<li><p>BIP-361 (Post-Quantum Migration and Legacy Signature Sunset), bips. dev;dev; Decrypt and CryptoSlate coverage of BIP-360 and BIP-361.</p></li>
+<li><p>Hourglass and Hourglass V2 threads, Bitcoin Development Mailing List and Delving Bitcoin.</p></li>
+<li><p>Commit-reveal proposals: Stewart et al., Royal Society Open Science (2018); Tadge Dryja, Bitcoin Development Mailing List (May 2025).</p></li>
+<li><p>Blockstream Research, SHRINCS and hash-based signature papers; Bitcoin Development Mailing List SHRINCS draft BIP thread.</p></li>
+<li><p>Cointelegraph and Cointribune on Bernstein's analysis and Google Quantum AI's estimates; BeInCrypto on exposed supply; PostQuantum.com on P2PK holdings.</p></li>
+<li><p>TradingView/Crypto Briefing and The Block on the December 3 wallet movements; Decrypt on the Cryptography Incident Review Group statement.</p></li>
+<li><p>CoinDesk, CoinShares (via Gizmodo and CryptoTimes) and Block Insider on miners shifting to AI and hashrate; Braiins, Bitcoin Magazine and Bitcoin Optech on soft-fork activation and BIP148.</p></li>
+<li><p>BitMEX Research, A Complete History of Bitcoin's Consensus Forks; Spark and the Bitcoin Wiki on soft-fork activations and past consensus bugs; BIP-50 post-mortem of the March 2013 fork.</p></li>
+<li><p>Spark and BitMEX Research on who funds Bitcoin development; OpenSats, Brink and Spiral grant programs.</p></li>
+<li><p>CCN, CoinStats, Cointelegraph and BabyPips on November’s price decline, record ETF outflows, the Crypto Fear &amp; Greed Index and the December 3 sell-off.</p></li>
+<li><p>Google Quantum AI whitepaper and coverage (SecurityWeek, The Block, heise) on resource estimates for breaking elliptic-curve cryptography.</p></li>
+<li><p>Fortune, CyberInsider, Smithsonian and BleepingComputer on Anthropic's lattice papers and the reaction; StreamDB and Implicator on the November 29 post about the review group.</p></li>
+</ul>
+<p><strong>AI-assisted disclosure</strong></p>
+<p><em>This work is for educational and entertainment purposes only and is not financial advice. Authored and directed by Roy Avila, whose original inspiration and prompts guided the process. AI (Claude, made by Anthropic) was used to research, brainstorm, and draft text, which the author directed, reviewed, and edited, while full editorial control and final decision-making remained with the author. This article discusses Anthropic's research. Please verify all information independently.</em></p>
+
+</main>
+<footer><div class="wrap">
+<p>Read-aloud uses your browser&rsquo;s built-in speech engine; nothing is sent to a server. Voices vary by device and browser. Voice gender is not exposed by browsers, so the default is chosen by a UK-English (en-GB) voice with a female-sounding name when one is installed.</p>
+</div></footer>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var synth=window.speechSynthesis;
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* theme + font size */
+var root=document.documentElement;
+function applyTheme(t){if(t==="light")root.setAttribute("data-theme","light");else root.removeAttribute("data-theme")}
+var theme=store.get("theme","dark");applyTheme(theme);
+$("theme").onclick=function(){theme=theme==="dark"?"light":"dark";applyTheme(theme);store.set("theme",theme)};
+var fs=parseFloat(store.get("fs","1.2"));function applyFs(){root.style.setProperty("--fs",fs+"rem");store.set("fs",fs)}applyFs();
+$("fm").onclick=function(){fs=Math.max(.95,+(fs-.1).toFixed(2));applyFs()};
+$("fp").onclick=function(){fs=Math.min(1.8,+(fs+.1).toFixed(2));applyFs()};
+/* blocks to read */
+var main=$("article");
+var blocks=[].slice.call(main.querySelectorAll("h1,h2,p,li,tr")).filter(function(e){
+ if(e.closest("details.toc"))return false;
+ if(e.tagName==="P"&&e.parentElement.tagName==="LI")return false;
+ if(e.tagName==="LI"&&e.querySelector("li"))return false;
+ return e.textContent.trim().length>0});
+var heroTitle=document.querySelector("header.hero");
+blocks.unshift(heroTitle);
+blocks.forEach(function(e,i){e.setAttribute("data-r",i);e.title=i?"Click to read from here":""});
+function speakable(e){
+ var t;
+ if(e.tagName==="TR"){t=[].map.call(e.children,function(c){return c.textContent.trim()}).join(". ")}
+ else if(e===heroTitle){t=document.querySelector(".title").textContent+". "+document.querySelector(".sub").textContent+". "+document.querySelector(".date").textContent}
+ else t=e.textContent;
+ t=t.replace(/\s+/g," ").trim()
+  .replace(/(\d+)\^(\d+)/g,"$1 to the power of $2")
+  .replace(/\bEH\/s\b/g,"exahashes per second")
+  .replace(/\bBIP-(\d+)/g,"BIP $1")
+  .replace(/\bSHA-256\b/g,"S H A 256")
+  .replace(/\bECDSA\b/g,"E C D S A").replace(/\bP2PK\b/g,"P 2 P K").replace(/\bP2MR\b/g,"P 2 M R")
+  .replace(/\bUASF\b/g,"U A S F").replace(/\bBTC\b/g,"bitcoin").replace(/\bCIRG\b/g,"C I R G")
+  .replace(/\u2192/g,"to");
+ return t}
+/* voices */
+var voices=[],femaleRe=/(female|hazel|susan|libby|sonia|maisie|serena|kate|martha|stephanie|fiona|amy|emma|olivia|google uk english female|samantha)/i,maleRe=/(\bmale\b|george|ryan|daniel|oliver|arthur|thomas|james)/i;
+function isGB(v){return /^en[-_]GB$/i.test(v.lang)||/UK|British|United Kingdom/i.test(v.name)}
+function score(v){var s=0;if(isGB(v))s+=100;if(femaleRe.test(v.name)&&!/\bmale\b/i.test(v.name.replace(/female/ig,"")))s+=40;if(maleRe.test(v.name.replace(/female/ig,"")))s-=40;if(/^google|natural|online/i.test(v.name))s+=5;if(v.lang&&/^en/i.test(v.lang))s+=10;return s}
+function loadVoices(){
+ if(!synth)return;
+ voices=synth.getVoices().filter(function(v){return /^en/i.test(v.lang)});
+ voices.sort(function(a,b){return score(b)-score(a)});
+ var sel=$("voice");sel.innerHTML="";
+ voices.forEach(function(v,i){var o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name+" ("+v.lang+")"+(i===0&&isGB(v)?" \u2013 default":"");sel.appendChild(o)});
+ var saved=store.get("voice","");
+ if(saved&&voices.some(function(v){return v.voiceURI===saved}))sel.value=saved;
+ else if(voices.length)sel.value=voices[0].voiceURI;
+ var cur=curVoice();$("vn").textContent=cur?(isGB(cur)?"UK voice: ":"No UK voice found; using: ")+cur.name:"";
+}
+function curVoice(){var u=$("voice").value;for(var i=0;i<voices.length;i++)if(voices[i].voiceURI===u)return voices[i];return null}
+$("voice").onchange=function(){store.set("voice",this.value);loadVoices();if(playing)restartCurrent()};
+if(synth){loadVoices();if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=loadVoices;setTimeout(loadVoices,500)}
+else{$("st").textContent="Sorry, this browser does not support read-aloud. Try Chrome, Edge, Safari or Firefox.";["play","pause","cont","stop","prev","next"].forEach(function(i){$(i).disabled=true})}
+var rate=parseFloat(store.get("rate","1"));if(!(rate>=0.5&&rate<=2))rate=1;
+function setRate(r){rate=Math.min(2,Math.max(0.5,Math.round(r*10)/10));$("rv").textContent=rate.toFixed(1)+"x";store.set("rate",rate);$("slower").disabled=rate<=0.5;$("faster").disabled=rate>=2;if(playing&&!paused)restartCurrent()}
+$("slower").onclick=function(){setRate(rate-0.1)};$("faster").onclick=function(){setRate(rate+0.1)};$("rv").onclick=function(){setRate(1)};
+$("rv").textContent=rate.toFixed(1)+"x";$("slower").disabled=rate<=0.5;$("faster").disabled=rate>=2;
+/* player */
+var idx=0,playing=false,paused=false,token=0,android=/Android/i.test(navigator.userAgent);
+function ui(){$("play").disabled=playing&&!paused;$("pause").disabled=!playing||paused;$("cont").disabled=!playing||!paused;$("stop").disabled=!playing;
+ $("play").innerHTML=playing?"&#9654; Restart here":"&#9654; Read aloud"}
+function mark(i){blocks.forEach(function(b){b.classList.remove("speaking")});if(i>=0&&blocks[i]&&blocks[i]!==heroTitle){blocks[i].classList.add("speaking");var r=blocks[i].getBoundingClientRect();if(r.top<150||r.bottom>innerHeight-60)blocks[i].scrollIntoView({block:"center",behavior:"smooth"})}
+ $("prog").style.width=(blocks.length?Math.round(100*i/(blocks.length-1)):0)+"%"}
+function speakAt(i){
+ if(i<0||i>=blocks.length){finish("Finished reading.");return}
+ idx=i;var my=++token;mark(i);
+ var u=new SpeechSynthesisUtterance(speakable(blocks[i]));
+ var v=curVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang="en-GB";
+ u.rate=rate;u.pitch=1;
+ u.onend=function(){if(my===token&&playing&&!paused)speakAt(i+1)};
+ u.onerror=function(e){if(my===token&&e.error!=="interrupted"&&e.error!=="canceled"){finish("Speech error: "+e.error)}};
+ $("st").textContent="Reading section "+(i+1)+" of "+blocks.length;
+ synth.speak(u)}
+function finish(msg){playing=false;paused=false;token++;synth.cancel();mark(-1);$("prog").style.width="0";$("st").textContent=msg;ui()}
+function restartCurrent(){token++;synth.cancel();setTimeout(function(){speakAt(idx)},60)}
+function startFrom(i){synth.cancel();playing=true;paused=false;ui();setTimeout(function(){speakAt(i)},60)}
+function firstVisible(){for(var i=1;i<blocks.length;i++){if(blocks[i].getBoundingClientRect().top>150)return i}return 0}
+$("play").onclick=function(){startFrom(playing?idx:(window.scrollY<200?0:firstVisible()))};
+$("pause").onclick=function(){if(!playing)return;paused=true;if(android){token++;synth.cancel()}else synth.pause();$("st").textContent="Paused at section "+(idx+1)+". Press Continue to resume.";ui()};
+$("cont").onclick=function(){if(!playing)return;paused=false;if(android||!synth.paused)speakAt(idx);else synth.resume();$("st").textContent="Reading section "+(idx+1)+" of "+blocks.length;ui()};
+$("stop").onclick=function(){finish("Stopped. Tap any paragraph or press Read aloud to start again.")};
+$("next").onclick=function(){if(playing){paused=false;startFrom(Math.min(idx+1,blocks.length-1))}else{idx=Math.min(idx+1,blocks.length-1);mark(idx);blocks[idx].scrollIntoView({block:"center"})}};
+$("prev").onclick=function(){if(playing){paused=false;startFrom(Math.max(idx-1,0))}else{idx=Math.max(idx-1,0);mark(idx)}};
+main.addEventListener("click",function(e){if(window.getSelection&&String(getSelection()))return;if(e.target.closest("a,summary,details"))return;var b=e.target.closest("[data-r]");if(b&&synth)startFrom(+b.getAttribute("data-r"))});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&playing)$("stop").click()});
+window.addEventListener("beforeunload",function(){if(synth)synth.cancel()});
+ui();
+})();
+</script>
+</body>
+</html>
